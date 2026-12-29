@@ -48,17 +48,14 @@ class GridHelper(HasReferencedJavaScript):
     """The script template to use to call the JavaScript method PySeExt.GridHelper.clearSelection
     Requires the inserts: {grid_cq}"""
 
-    _GET_ROW_TEMPLATE: str = (
-        "return globalThis.PySeExt.GridHelper.getRow('{grid_cq}', {row_data})"
+    # Let WebDriver serialise the arguments so booleans keep their type.
+    _GET_ROW_SCRIPT: str = (
+        "return globalThis.PySeExt.GridHelper.getRow(arguments[0], arguments[1])"
     )
-    """The script template to use to call the JavaScript method PySeExt.GridHelper.getRow
-    Requires the inserts: {grid_cq}, {row_data}"""
 
-    _GET_ROW_DATA_TEMPLATE: str = (
-        "return globalThis.PySeExt.GridHelper.getRowData('{grid_cq}', {row_data})"
+    _GET_ROW_DATA_SCRIPT: str = (
+        "return globalThis.PySeExt.GridHelper.getRowData(arguments[0], arguments[1])"
     )
-    """The script template to use to call the JavaScript method PySeExt.GridHelper.getRow
-    Requires the inserts: {grid_cq}, {row_data}"""
 
     def __init__(self, driver: WebDriver):
         """Initialises an instance of this class
@@ -474,9 +471,8 @@ class GridHelper(HasReferencedJavaScript):
         # Check grid can be found and is visible
         self._cq.wait_for_single_query_visible(grid_cq)
 
-        script = self._GET_ROW_TEMPLATE.format(grid_cq=grid_cq, row_data=row_data)
         self.ensure_javascript_loaded()
-        row = self._driver.execute_script(script)
+        row = self._driver.execute_script(self._GET_ROW_SCRIPT, grid_cq, row_data)
 
         if row or not should_throw_exception:
             return row
@@ -505,9 +501,8 @@ class GridHelper(HasReferencedJavaScript):
         # Check grid can be found and is visible
         self._cq.wait_for_single_query_visible(grid_cq)
 
-        script = self._GET_ROW_DATA_TEMPLATE.format(grid_cq=grid_cq, row_data=row_data)
         self.ensure_javascript_loaded()
-        row = self._driver.execute_script(script)
+        row = self._driver.execute_script(self._GET_ROW_DATA_SCRIPT, grid_cq, row_data)
 
         if row or not should_throw_exception:
             return row
